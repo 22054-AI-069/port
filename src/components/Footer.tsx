@@ -146,7 +146,7 @@ const Footer: React.FC = () => {
           
           <div>
             <p className="text-gray-500 text-xs">
-              Built with React & TailwindCSS | Last updated: June 2024
+              Built with React & TailwindCSS | ❤️ From Sathya Sai
             </p>
           </div>
         </div>

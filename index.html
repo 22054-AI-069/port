@@ -1,31 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>🙂 ysathyasai-portfolio 🙂</title>
-    <meta name="description">
-    <meta property="og:image" content="/og-image.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- TITLE & META -->
+  <title>Yejju Sathya Sai | AI & ML Portfolio</title>
+  <meta name="description" content="Official portfolio of Yejju Sathya Sai (ysathyasai) — AI & Machine Learning student showcasing projects, skills, and achievements.">
+  <meta name="keywords" content="Yejju Sathya Sai, ysathyasai, AI portfolio, Machine Learning portfolio, student developer, projects, GitHub, Netlify">
+
+  <!-- OPEN GRAPH (for sharing) -->
+  <meta property="og:title" content="Yejju Sathya Sai | AI & ML Portfolio">
+  <meta property="og:description" content="Explore the portfolio of Yejju Sathya Sai (ysathyasai), an AI & ML student with projects and achievements.">
+  <meta property="og:image" content="/og-image.png">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ysathyasai-portfolio.netlify.app">
+
+  <!-- TWITTER CARD -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Yejju Sathya Sai | AI & ML Portfolio">
+  <meta name="twitter:description" content="Portfolio of Yejju Sathya Sai (ysathyasai) showcasing AI & ML projects.">
+  <meta name="twitter:image" content="/og-image.png">
+
+  <!-- STRUCTURED DATA (JSON-LD for Personal Website) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Yejju Sathya Sai",
+    "alternateName": "ysathyasai",
+    "url": "https://ysathyasai-portfolio.netlify.app",
+    "sameAs": [
+      "https://www.linkedin.com/in/ysathyasai",
+      "https://github.com/ysathyasai",
+      "https://peerlist.io/ysathyasai",
+      "https://dribbble.com/ysathyasai",
+      "https://x.com/ysathyasai"
+    ],
+    "jobTitle": "AI & Machine Learning Student",
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "Govt. Institute of Electronics, Secunderabad"
+    }
+  }
+  </script>
 </head>
 
 <body>
-    <div id="root"></div>
-    <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
-    <script type="module" src="/src/main.tsx"></script>
+  <div id="root"></div>
 
-    <script>
-        let myEmojis = ["🙂", "😊", "😃", "😆", "😁", "😐", "😕", "🙁", "🫤", "😢", "🥹", "😏", "😯", "😮", "😐", "🙂"];
-        let index = 0;
+  <script src="https://cdn.gpteng.co/gptengineer.js" type="module"></script>
+  <script type="module" src="/src/main.tsx"></script>
 
-        function urlAnimate() {
-            let emoji = myEmojis[index];
-            window.location.hash = emoji;
-            document.title = `${emoji} ysathyasai-portfolio ${emoji}`;
-            index = (index + 1) % myEmojis.length;
-            setTimeout(urlAnimate, 900);
-        }
-
-        urlAnimate();
-    </script>
+  <script>
+    let myEmojis = ["🙂", "😊", "😃", "😆", "😁", "😐", "😕", "🙁", "🫤", "😢", "🥹", "😏", "😯", "😮", "🙂"];
+    let index = 0;
+    function urlAnimate() {
+      let emoji = myEmojis[index];
+      document.title = `Yejju Sathya Sai | AI & ML Portfolio ${emoji}`;
+      index = (index + 1) % myEmojis.length;
+      setTimeout(urlAnimate, 1200);
+    }
+    urlAnimate();
+  </script>
 </body>
 </html>

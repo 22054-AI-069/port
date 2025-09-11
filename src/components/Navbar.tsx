@@ -42,7 +42,10 @@ const Navbar: React.FC = () => {
         const sectionId = current.getAttribute('id') || '';
         
         if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
-          setActiveSection(sectionId);
+          if (activeSection !== sectionId) {
+            console.log(`Active section changed to: ${sectionId}`);
+            setActiveSection(sectionId);
+          }
         }
       });
     };
@@ -58,23 +61,32 @@ const Navbar: React.FC = () => {
       const offset = 80;
       const top = (element as HTMLElement).getBoundingClientRect().top + window.scrollY - offset;
       window.scrollTo({ top, behavior: 'smooth' });
+      console.log(`Scrolling to ${hash} at position ${top}`);
+    } else {
+      console.warn(`Element with id ${hash} not found`);
     }
   };
 
   return (
     <nav
       className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
+        "fixed top-0 left-0 right-0 z-50 transition-all duration-300 w-full",
         scrollPosition > 20
-          ? "py-3 glass shadow-lg backdrop-blur-lg"
+          ? "py-3 bg-background/80 backdrop-blur-lg shadow-lg border-b border-gray-800/50"
           : "py-5 bg-transparent"
       )}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           <a 
             href="#home"
             className="text-2xl font-semibold tracking-tighter text-white hover:text-primary transition-colors duration-300"
+            onClick={(e) => {
+              e.preventDefault();
+              console.log("Logo clicked: scrolling to home");
+              setActiveSection("home");
+              smoothScrollTo("#home");
+            }}
           >
             YS<span className="text-primary">.</span>
           </a>
@@ -94,6 +106,7 @@ const Navbar: React.FC = () => {
                 )}
                 onClick={(e) => {
                   e.preventDefault();
+                  console.log(`Desktop nav clicked: ${item.label} -> ${item.href}`);
                   setActiveSection(item.href.substring(1));
                   smoothScrollTo(item.href);
                 }}
@@ -147,8 +160,8 @@ const Navbar: React.FC = () => {
         />
         <div
           className={cn(
-            "absolute left-0 right-0 bottom-0 bg-background/95 backdrop-blur-md glass rounded-t-2xl shadow-2xl z-50",
-            "transition-transform duration-300 ease-in-out transform max-h-[92vh] h-[85vh]",
+            "absolute left-0 right-0 bottom-0 bg-background/95 backdrop-blur-md border-t border-gray-800/50 shadow-2xl z-50",
+            "transition-transform duration-300 ease-in-out transform max-h-[95vh] h-[90vh]",
             isMenuOpen ? "translate-y-0" : "translate-y-full"
           )}
           onClick={(e) => e.stopPropagation()}
@@ -165,21 +178,22 @@ const Navbar: React.FC = () => {
               <X size={22} />
             </button>
           </div>
-          <div className="px-6 py-5 h-[calc(85vh-56px)] overflow-y-auto">
+          <div className="px-6 py-5 h-[calc(90vh-56px)] overflow-y-auto">
             <div className="flex flex-col space-y-4 text-lg">
               {navItems.map((item) => (
                 <a
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "w-full py-3 text-white rounded-lg text-center bg-white/0 hover:bg-white/5 transition-colors",
-                    activeSection === item.href.substring(1) && "text-primary"
+                    "w-full py-4 text-white rounded-xl text-center bg-white/0 hover:bg-white/10 transition-all duration-300 border border-transparent hover:border-white/20",
+                    activeSection === item.href.substring(1) && "text-primary bg-primary/10 border-primary/30"
                   )}
                   onClick={(e) => {
                     e.preventDefault();
+                    console.log(`Mobile nav clicked: ${item.label} -> ${item.href}`);
                     closeMenu();
                     setActiveSection(item.href.substring(1));
-                    setTimeout(() => smoothScrollTo(item.href), 10);
+                    setTimeout(() => smoothScrollTo(item.href), 100);
                   }}
                 >
                   {item.label}
