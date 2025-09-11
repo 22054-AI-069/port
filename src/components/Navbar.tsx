@@ -19,6 +19,15 @@ const Navbar: React.FC = () => {
   const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
   const closeMenu = () => setIsMenuOpen(false);
 
+  // Lock body scroll when mobile menu is open
+  useEffect(() => {
+    if (isMenuOpen) {
+      const original = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => { document.body.style.overflow = original; };
+    }
+  }, [isMenuOpen]);
+
   useEffect(() => {
     const handleScroll = () => {
       setScrollPosition(window.scrollY);
@@ -41,6 +50,16 @@ const Navbar: React.FC = () => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const smoothScrollTo = (hash: string) => {
+    if (!hash || !hash.startsWith('#')) return;
+    const element = document.querySelector(hash);
+    if (element) {
+      const offset = 80;
+      const top = (element as HTMLElement).getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top, behavior: 'smooth' });
+    }
+  };
 
   return (
     <nav
@@ -73,7 +92,11 @@ const Navbar: React.FC = () => {
                     ? "text-white after:scale-x-100" 
                     : "after:scale-x-0 hover:after:scale-x-100"
                 )}
-                onClick={() => setActiveSection(item.href.substring(1))}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveSection(item.href.substring(1));
+                  smoothScrollTo(item.href);
+                }}
               >
                 {item.label}
               </a>
@@ -112,50 +135,77 @@ const Navbar: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile menu */}
-      <div
-        className={cn(
-          "md:hidden fixed inset-0 bg-background/95 backdrop-blur-md glass z-40 transition-all duration-300 ease-in-out transform",
-          isMenuOpen ? "translate-x-0" : "translate-x-full"
-        )}
-      >
-        <div className="flex flex-col items-center justify-center h-full space-y-8 text-xl">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "text-white hover:text-primary transition-colors duration-300",
-                activeSection === item.href.substring(1) && "text-primary"
-              )}
-              onClick={() => {
-                closeMenu();
-                setActiveSection(item.href.substring(1));
-              }}
+      {/* Mobile bottom sheet menu with overlay */}
+      <div className={cn("md:hidden fixed inset-0 z-40", isMenuOpen ? "pointer-events-auto" : "pointer-events-none")}>
+        <div
+          className={cn(
+            "absolute inset-0 bg-black/50 transition-opacity duration-300 z-40",
+            isMenuOpen ? "opacity-100" : "opacity-0"
+          )}
+          onClick={closeMenu}
+          aria-hidden="true"
+        />
+        <div
+          className={cn(
+            "absolute left-0 right-0 bottom-0 bg-background/95 backdrop-blur-md glass rounded-t-2xl shadow-2xl z-50",
+            "transition-transform duration-300 ease-in-out transform max-h-[92vh] h-[85vh]",
+            isMenuOpen ? "translate-y-0" : "translate-y-full"
+          )}
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="flex items-center justify-between px-6 pt-5 pb-3 border-b border-gray-800/60">
+            <span className="text-sm uppercase tracking-wider text-gray-400">Menu</span>
+            <button
+              className="text-gray-300 hover:text-white p-2"
+              onClick={closeMenu}
+              aria-label="Close menu"
             >
-              {item.label}
-            </a>
-          ))}
-          
-          <div className="flex items-center space-x-6 mt-8 pt-8 border-t border-gray-800 w-32 justify-center">
-            <a 
-              href="https://github.com/ysathyasai" 
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-white transition-colors"
-              aria-label="GitHub Profile"
-            >
-              <Github size={24} />
-            </a>
-            <a 
-              href="https://www.linkedin.com/in/ysathyasai" 
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-400 hover:text-white transition-colors"
-              aria-label="LinkedIn Profile"
-            >
-              <Linkedin size={24} />
-            </a>
+              <X size={22} />
+            </button>
+          </div>
+          <div className="px-6 py-5 h-[calc(85vh-56px)] overflow-y-auto">
+            <div className="flex flex-col space-y-4 text-lg">
+              {navItems.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "w-full py-3 text-white rounded-lg text-center bg-white/0 hover:bg-white/5 transition-colors",
+                    activeSection === item.href.substring(1) && "text-primary"
+                  )}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    closeMenu();
+                    setActiveSection(item.href.substring(1));
+                    setTimeout(() => smoothScrollTo(item.href), 10);
+                  }}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </div>
+            <div className="flex items-center justify-center space-x-6 mt-6 pt-6 border-t border-gray-800/60">
+              <a 
+                href="https://github.com/ysathyasai" 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-400 hover:text-white transition-colors"
+                aria-label="GitHub Profile"
+              >
+                <Github size={24} />
+              </a>
+              <a 
+                href="https://www.linkedin.com/in/ysathyasai" 
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-400 hover:text-white transition-colors"
+                aria-label="LinkedIn Profile"
+              >
+                <Linkedin size={24} />
+              </a>
+            </div>
           </div>
         </div>
       </div>

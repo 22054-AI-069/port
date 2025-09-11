@@ -26,6 +26,7 @@ const Chatbot: React.FC = () => {
   const [isTyping, setIsTyping] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const responseTimeoutRef = useRef<number | null>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -45,7 +46,7 @@ const Chatbot: React.FC = () => {
     if (!inputValue.trim()) return;
 
     const userMessage: Message = {
-      id: Date.now().toString(),
+      id: (globalThis.crypto?.randomUUID?.() || Date.now().toString()),
       text: inputValue,
       sender: "user",
       timestamp: new Date(),
@@ -56,67 +57,99 @@ const Chatbot: React.FC = () => {
     setIsTyping(true);
 
     // Simulate bot response
-    setTimeout(() => {
-      const botResponse = generateBotResponse(inputValue);
+    if (responseTimeoutRef.current) {
+      clearTimeout(responseTimeoutRef.current);
+    }
+    const timeoutId = window.setTimeout(() => {
+      const botResponse = generateBotResponse(userMessage.text);
       const botMessage: Message = {
-        id: (Date.now() + 1).toString(),
+        id: (globalThis.crypto?.randomUUID?.() || (Date.now() + 1).toString()),
         text: botResponse,
         sender: "bot",
         timestamp: new Date(),
       };
       setMessages(prev => [...prev, botMessage]);
       setIsTyping(false);
+      responseTimeoutRef.current = null;
     }, 1000 + Math.random() * 1000);
+    responseTimeoutRef.current = timeoutId;
   };
 
   const generateBotResponse = (userInput: string): string => {
-    const input = userInput.toLowerCase();
-    
-    if (input.includes("hello") || input.includes("hi") || input.includes("hey")) {
-      return "Hello there! 👋 How can I help you today?";
+    const input = userInput.trim().toLowerCase();
+
+    // Profanity filter (basic)
+    const profanity = [
+      "fuck", "shit", "bitch", "asshole", "bastard", "dick", "cunt", "motherfucker"
+    ];
+    if (profanity.some(word => input.includes(word))) {
+      return "Let's keep it respectful, please. How can I assist you about my profile?";
     }
-    
+
+    // Greetings
+    if (["hello", "hi", "hey", "yo", "hola"].some(g => input.includes(g))) {
+      return "Hello there! 👋 How can I help you today? You can ask about my education, projects, skills, or contact details.";
+    }
+
     if (input.includes("how are you")) {
       return "I'm doing great, thanks for asking! 😊 How about you?";
     }
-    
-    if (input.includes("portfolio") || input.includes("work") || input.includes("projects")) {
-      return "I'd be happy to tell you about my portfolio! I work on various projects including web development, AI/ML, and more. Check out the Projects section above! 🚀";
+
+    // About / name intents
+    if (
+      input.includes("yejju sathya sai") ||
+      input.includes("sathya sai") ||
+      input.includes("about you") ||
+      input.includes("who are you") ||
+      input.includes("about")
+    ) {
+      return "I'm Yejju Sathya Sai — an aspiring developer focused on web development and AI/ML. I love building clean UIs, performant React apps, and experimenting with data-driven features. Feel free to ask about my education, projects, skills, or how to reach me.";
     }
-    
-    if (input.includes("contact") || input.includes("email") || input.includes("reach")) {
-      return "You can reach me through the Contact section above, or directly at ysathyasai.dev@gmail.com 📧";
+
+    // Education
+    if (input.includes("education") || input.includes("study") || input.includes("college") || input.includes("degree")) {
+      return "Education: Strong foundation in Computer Science with focus on frontend engineering and AI/ML. Comfortable with TypeScript, React, and modern tooling (Vite, Tailwind, shadcn/ui).";
     }
-    
-    if (input.includes("experience") || input.includes("skills")) {
-      return "I'm passionate about AI/ML, Python, web development, and constantly learning new technologies! Check out my About section for more details. 💻";
+
+    // Projects
+    if (input.includes("projects") || input.includes("project") || input.includes("work")) {
+      return "Projects: Built a modern React + Vite portfolio with animated UI, a chatbot widget, and reusable shadcn/ui components. Also worked on data visualization and interactive components using Framer Motion and Recharts. Check the Projects section for details. 🚀";
     }
-    
-    if (input.includes("github") || input.includes("code")) {
-      return "You can find my code and projects on GitHub! I'm always working on something interesting. 🔗";
+
+    // Skills
+    if (input.includes("skills") || input.includes("tech stack") || input.includes("stack") || input.includes("technologies")) {
+      return "Skills: TypeScript, React, React Router, Framer Motion, shadcn/ui, TailwindCSS, Radix UI, TanStack Query, Node basics, Git/GitHub, and familiarity with AI/ML concepts.";
     }
-    
+
+    // Contact
+    if (input.includes("contact") || input.includes("email") || input.includes("reach") || input.includes("connect")) {
+      return "Contact: You can reach me via the Contact section on this site or email me at ysathyasai.dev@gmail.com 📧";
+    }
+
+    // GitHub / code
+    if (input.includes("github") || input.includes("code") || input.includes("repo") || input.includes("repository")) {
+      return "GitHub: I keep my code and experiments on GitHub. Explore my repositories to see what I'm building and learning. 🔗";
+    }
+
+    // Thanks / closing
     if (input.includes("thank")) {
-      return "You're welcome! 😊 Is there anything else you'd like to know?";
+      return "You're welcome! 😊 Anything else you'd like to know about my background or projects?";
     }
-    
-    if (input.includes("bye") || input.includes("goodbye")) {
+    if (input.includes("bye") || input.includes("goodbye") || input.includes("see you")) {
       return "Goodbye! Feel free to come back if you have more questions! 👋";
     }
-    
+
     // Default responses
     const defaultResponses = [
-      "That's interesting! Tell me more about that.",
-      "I'd love to help you with that! Could you elaborate?",
-      "Great question! Let me think about that...",
-      "I'm here to help! What would you like to know?",
-      "That's a good point! Any other questions?",
+      "I can tell you about my education, projects, skills, or how to contact me.",
+      "Great question! Want to hear about my projects, skills, or education?",
+      "I'm here to help. Ask me about my portfolio, GitHub, or contact details.",
+      "Could you clarify? I can share details on education, projects, and skills.",
     ];
-    
     return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
   };
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       handleSendMessage();
@@ -140,6 +173,7 @@ const Chatbot: React.FC = () => {
           onClick={toggleChat}
           className="h-14 w-14 rounded-full bg-primary hover:bg-primary/90 shadow-lg hover:shadow-xl transition-all duration-300"
           size="icon"
+          aria-label={isOpen ? "Close chat" : "Open chat"}
         >
           <AnimatePresence mode="wait">
             {isOpen ? (
@@ -276,7 +310,7 @@ const Chatbot: React.FC = () => {
                         ref={inputRef}
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
-                        onKeyPress={handleKeyPress}
+                        onKeyDown={handleKeyDown}
                         placeholder="Ask a question..."
                         className="flex-1 border-0 bg-background focus-visible:ring-1 focus-visible:ring-primary"
                       />

@@ -60,7 +60,7 @@ const Hero: React.FC = () => {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="relative min-h-screen flex items-center justify-center overflow-hidden will-change-transform"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden will-change-transform scroll-mt-24"
     >
       {/* Hardware-accelerated video background */}
       <video 
