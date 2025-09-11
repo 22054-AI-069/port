@@ -17,13 +17,14 @@ const Chatbot: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "1",
-      text: "Hello 👋, how are you??",
+      text: "Hello! 👋 Welcome to my portfolio! I'm here to help you learn about my background, projects, and skills. What would you like to know?",
       sender: "bot",
       timestamp: new Date(),
     },
   ]);
   const [inputValue, setInputValue] = useState("");
   const [isTyping, setIsTyping] = useState(false);
+  const [conversationContext, setConversationContext] = useState<string[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const responseTimeoutRef = useRef<number | null>(null);
@@ -53,6 +54,10 @@ const Chatbot: React.FC = () => {
     };
 
     setMessages(prev => [...prev, userMessage]);
+    
+    // Update conversation context
+    setConversationContext(prev => [...prev.slice(-3), userMessage.text.toLowerCase()]);
+    
     setInputValue("");
     setIsTyping(true);
 
@@ -61,7 +66,7 @@ const Chatbot: React.FC = () => {
       clearTimeout(responseTimeoutRef.current);
     }
     const timeoutId = window.setTimeout(() => {
-      const botResponse = generateBotResponse(userMessage.text);
+      const botResponse = generateBotResponse(userMessage.text, conversationContext);
       const botMessage: Message = {
         id: (globalThis.crypto?.randomUUID?.() || (Date.now() + 1).toString()),
         text: botResponse,
@@ -75,76 +80,119 @@ const Chatbot: React.FC = () => {
     responseTimeoutRef.current = timeoutId;
   };
 
-  const generateBotResponse = (userInput: string): string => {
+  const generateBotResponse = (userInput: string, context: string[] = []): string => {
     const input = userInput.trim().toLowerCase();
+    const words = input.split(/\s+/);
+    const recentContext = context.join(' ').toLowerCase();
 
-    // Profanity filter (basic)
+    // Enhanced profanity filter
     const profanity = [
-      "fuck", "shit", "bitch", "asshole", "bastard", "dick", "cunt", "motherfucker"
+      "fuck", "shit", "bitch", "asshole", "bastard", "dick", "cunt", "motherfucker",
+      "damn", "hell", "crap", "stupid", "idiot", "moron"
     ];
     if (profanity.some(word => input.includes(word))) {
-      return "Let's keep it respectful, please. How can I assist you about my profile?";
+      return "I appreciate respectful conversation! 😊 How can I help you learn about my portfolio, projects, or skills?";
     }
 
-    // Greetings
-    if (["hello", "hi", "hey", "yo", "hola"].some(g => input.includes(g))) {
-      return "Hello there! 👋 How can I help you today? You can ask about my education, projects, skills, or contact details.";
+    // Enhanced greetings with context
+    if (["hello", "hi", "hey", "yo", "hola", "greetings", "good morning", "good afternoon", "good evening"].some(g => input.includes(g))) {
+      const greetings = [
+        "Hello! 👋 Welcome to my portfolio! I'm here to help you learn about my background, projects, and skills. What would you like to know?",
+        "Hi there! 😊 Thanks for visiting! I can tell you about my education, projects, technical skills, or how to get in touch. What interests you most?",
+        "Hey! 👋 Great to meet you! I'm excited to share about my journey in web development and AI/ML. What would you like to explore first?"
+      ];
+      return greetings[Math.floor(Math.random() * greetings.length)];
     }
 
-    if (input.includes("how are you")) {
-      return "I'm doing great, thanks for asking! 😊 How about you?";
+    if (input.includes("how are you") || input.includes("how do you do")) {
+      return "I'm doing fantastic, thank you for asking! 😊 I'm excited to help you learn about my work and background. How about you? What brings you to my portfolio today?";
     }
 
-    // About / name intents
+    // Enhanced about section with more personality
     if (
       input.includes("yejju sathya sai") ||
       input.includes("sathya sai") ||
       input.includes("about you") ||
       input.includes("who are you") ||
-      input.includes("about")
+      input.includes("tell me about yourself") ||
+      input.includes("introduce yourself") ||
+      (input.includes("about") && !input.includes("project") && !input.includes("skill"))
     ) {
-      return "I'm Yejju Sathya Sai — an aspiring developer focused on web development and AI/ML. I love building clean UIs, performant React apps, and experimenting with data-driven features. Feel free to ask about my education, projects, skills, or how to reach me.";
+      return "I'm Yejju Sathya Sai, a passionate Computer Science student specializing in web development and AI/ML! 🚀 I love creating beautiful, functional user interfaces and exploring the intersection of technology and creativity. I'm particularly drawn to React development, modern JavaScript frameworks, and machine learning applications. When I'm not coding, I enjoy learning about new technologies and contributing to open-source projects. What aspect of my journey would you like to explore?";
     }
 
-    // Education
-    if (input.includes("education") || input.includes("study") || input.includes("college") || input.includes("degree")) {
-      return "Education: Strong foundation in Computer Science with focus on frontend engineering and AI/ML. Comfortable with TypeScript, React, and modern tooling (Vite, Tailwind, shadcn/ui).";
+    // Enhanced education with more details
+    if (input.includes("education") || input.includes("study") || input.includes("college") || input.includes("degree") || input.includes("university") || input.includes("school")) {
+      return "I'm currently pursuing Computer Science at Government Institute of Electronics, where I'm building a strong foundation in both theoretical computer science and practical development skills. My coursework covers algorithms, data structures, software engineering, and AI/ML fundamentals. I'm particularly passionate about frontend development and have been diving deep into modern web technologies like React, TypeScript, and various UI frameworks. I believe in continuous learning and staying updated with the latest industry trends! 📚";
     }
 
-    // Projects
-    if (input.includes("projects") || input.includes("project") || input.includes("work")) {
-      return "Projects: Built a modern React + Vite portfolio with animated UI, a chatbot widget, and reusable shadcn/ui components. Also worked on data visualization and interactive components using Framer Motion and Recharts. Check the Projects section for details. 🚀";
+    // Enhanced projects with specific details and context awareness
+    if (input.includes("projects") || input.includes("project") || input.includes("work") || input.includes("portfolio") || input.includes("built")) {
+      let response = "I've worked on several exciting projects! This portfolio itself is one of my recent creations - built with React, TypeScript, Vite, and styled with Tailwind CSS and shadcn/ui components. I've implemented smooth animations with Framer Motion, created interactive data visualizations, and built this intelligent chatbot you're chatting with! 🎨";
+      
+      if (recentContext.includes("react") || recentContext.includes("frontend")) {
+        response += " Since you're interested in React, I've focused heavily on modern React patterns, hooks, and component architecture in my projects.";
+      }
+      if (recentContext.includes("ai") || recentContext.includes("ml")) {
+        response += " I've also experimented with AI/ML integration in web applications, exploring how to make interfaces more intelligent and user-friendly.";
+      }
+      
+      response += " I've also worked on data visualization projects using Recharts, implemented responsive designs, and experimented with various UI/UX patterns. Each project teaches me something new about clean code, performance optimization, and user experience. Would you like to know more about any specific project or technology I've used?";
+      return response;
     }
 
-    // Skills
-    if (input.includes("skills") || input.includes("tech stack") || input.includes("stack") || input.includes("technologies")) {
-      return "Skills: TypeScript, React, React Router, Framer Motion, shadcn/ui, TailwindCSS, Radix UI, TanStack Query, Node basics, Git/GitHub, and familiarity with AI/ML concepts.";
+    // Enhanced skills with categorization
+    if (input.includes("skills") || input.includes("tech stack") || input.includes("stack") || input.includes("technologies") || input.includes("languages") || input.includes("tools")) {
+      return "My technical skills span several areas! 🛠️\n\n**Frontend:** TypeScript, JavaScript, React, React Router, HTML5, CSS3, Tailwind CSS\n**UI/UX:** shadcn/ui, Radix UI, Framer Motion, responsive design, accessibility\n**Tools:** Vite, Git/GitHub, Node.js basics, npm/yarn\n**Concepts:** AI/ML fundamentals, data structures, algorithms, software engineering principles\n**Learning:** Always exploring new frameworks and staying current with web development trends\n\nI believe in writing clean, maintainable code and following best practices. What specific technology or skill would you like to know more about?";
     }
 
-    // Contact
-    if (input.includes("contact") || input.includes("email") || input.includes("reach") || input.includes("connect")) {
-      return "Contact: You can reach me via the Contact section on this site or email me at ysathyasai.dev@gmail.com 📧";
+    // Enhanced contact with multiple options
+    if (input.includes("contact") || input.includes("email") || input.includes("reach") || input.includes("connect") || input.includes("get in touch") || input.includes("hire")) {
+      return "I'd love to connect! 🤝 You can reach me through multiple channels:\n\n📧 **Email:** ysathyasai.dev@gmail.com\n💼 **LinkedIn:** Connect with me for professional networking\n🐙 **GitHub:** Check out my code and contributions\n📱 **Contact Form:** Use the contact section on this site\n\nI'm always excited to discuss new opportunities, collaborate on projects, or just chat about technology! Feel free to reach out - I typically respond within 24 hours.";
     }
 
-    // GitHub / code
-    if (input.includes("github") || input.includes("code") || input.includes("repo") || input.includes("repository")) {
-      return "GitHub: I keep my code and experiments on GitHub. Explore my repositories to see what I'm building and learning. 🔗";
+    // Enhanced GitHub/code section
+    if (input.includes("github") || input.includes("code") || input.includes("repo") || input.includes("repository") || input.includes("source code")) {
+      return "My GitHub profile is where the magic happens! 🐙 You'll find repositories showcasing my projects, experiments, and learning journey. I believe in open-source collaboration and regularly contribute to projects I find interesting. My repositories include this portfolio, various React experiments, data visualization projects, and solutions to coding challenges. I also maintain documentation and README files to help others understand my code. Feel free to explore my repositories and don't hesitate to star or fork anything that interests you!";
     }
 
-    // Thanks / closing
-    if (input.includes("thank")) {
-      return "You're welcome! 😊 Anything else you'd like to know about my background or projects?";
-    }
-    if (input.includes("bye") || input.includes("goodbye") || input.includes("see you")) {
-      return "Goodbye! Feel free to come back if you have more questions! 👋";
+    // Enhanced experience and background
+    if (input.includes("experience") || input.includes("background") || input.includes("career") || input.includes("professional")) {
+      return "While I'm still building my professional experience as a student, I've been actively developing my skills through personal projects, coursework, and self-directed learning! 🎯 I've completed various coding challenges, built multiple web applications, and contributed to open-source projects. My approach focuses on understanding both the technical and business aspects of software development. I'm particularly interested in roles that combine frontend development with AI/ML applications. I'm always looking for opportunities to grow and contribute to meaningful projects!";
     }
 
-    // Default responses
+    // Enhanced interests and hobbies
+    if (input.includes("interest") || input.includes("hobby") || input.includes("passion") || input.includes("like") || input.includes("enjoy")) {
+      return "I'm passionate about technology and its potential to solve real-world problems! 💡 Beyond coding, I love exploring new programming languages, contributing to open-source projects, and staying updated with the latest tech trends. I enjoy reading about AI/ML advancements, experimenting with new frameworks, and participating in coding communities. When I'm not coding, I like to learn about different cultures, read tech blogs, and sometimes work on creative coding projects. I believe in continuous learning and always being curious about how things work!";
+    }
+
+    // Enhanced thanks and appreciation
+    if (input.includes("thank") || input.includes("thanks") || input.includes("appreciate")) {
+      return "You're very welcome! 😊 I'm glad I could help you learn about my background and projects. Is there anything else you'd like to know? I'm always happy to share more details about my technical skills, specific projects, or how we might collaborate in the future!";
+    }
+
+    // Enhanced farewell
+    if (input.includes("bye") || input.includes("goodbye") || input.includes("see you") || input.includes("farewell")) {
+      return "Goodbye! 👋 It was great chatting with you! Feel free to come back anytime if you have more questions about my work or want to discuss potential opportunities. Have a wonderful day!";
+    }
+
+    // Enhanced question handling
+    if (input.includes("what") || input.includes("how") || input.includes("why") || input.includes("when") || input.includes("where")) {
+      const helpfulResponses = [
+        "That's a great question! 🤔 I can help you with information about my education, projects, technical skills, or contact details. Could you be more specific about what you'd like to know?",
+        "Interesting question! 💭 I'd be happy to help. Are you curious about my coding projects, educational background, or something else specific?",
+        "I'd love to answer that! 🎯 To give you the best response, could you tell me more about what aspect of my work or background you're interested in?"
+      ];
+      return helpfulResponses[Math.floor(Math.random() * helpfulResponses.length)];
+    }
+
+    // Enhanced default responses with more helpful guidance
     const defaultResponses = [
-      "I can tell you about my education, projects, skills, or how to contact me.",
-      "Great question! Want to hear about my projects, skills, or education?",
-      "I'm here to help. Ask me about my portfolio, GitHub, or contact details.",
-      "Could you clarify? I can share details on education, projects, and skills.",
+      "I'm here to help! 😊 I can tell you about my education, projects, technical skills, or how to contact me. What would you like to explore?",
+      "Great question! 💡 I'd be happy to share details about my background, coding projects, or technical expertise. What interests you most?",
+      "I'm excited to help! 🚀 You can ask me about my React projects, AI/ML interests, educational background, or how we might connect. What would you like to know?",
+      "Let me help you learn more! 🎯 I can share information about my skills, projects, education, or contact details. What specific topic interests you?",
+      "I'd love to assist! 💫 Ask me about my web development experience, technical skills, educational journey, or how to get in touch. What would you like to explore?"
     ];
     return defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
   };
@@ -302,6 +350,27 @@ const Chatbot: React.FC = () => {
                     </AnimatePresence>
                     <div ref={messagesEndRef} />
                   </div>
+
+                  {/* Quick Response Suggestions */}
+                  {messages.length <= 2 && (
+                    <div className="px-4 py-2 border-t bg-muted/20">
+                      <p className="text-xs text-muted-foreground mb-2">Quick questions:</p>
+                      <div className="flex flex-wrap gap-2">
+                        {["Tell me about your projects", "What are your skills?", "How can I contact you?"].map((suggestion) => (
+                          <button
+                            key={suggestion}
+                            onClick={() => {
+                              setInputValue(suggestion);
+                              setTimeout(() => handleSendMessage(), 100);
+                            }}
+                            className="text-xs px-2 py-1 bg-primary/10 hover:bg-primary/20 text-primary rounded-full transition-colors"
+                          >
+                            {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Chat Input */}
                   <div className="p-4 border-t bg-muted/30">
